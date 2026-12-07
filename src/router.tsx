@@ -41,7 +41,10 @@ export function RouterProvider({ path: initial, children }: { path?: string; chi
       const href = a?.getAttribute('href');
       if (!a || !href || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
         return;
-      if (a.target || !href.startsWith('/') || href.startsWith('//')) return;
+      if (a.target || a.hasAttribute('download') || !href.startsWith('/') || href.startsWith('//')) return;
+      // Let the browser handle static files (e.g. /llms.txt, /llms-full.txt, /skills/.../SKILL.md) instead of SPA 404.
+      const { pathname } = new URL(href, window.location.origin);
+      if (/\.[a-z0-9]+$/i.test(pathname)) return;
       e.preventDefault();
       navigate(href);
     };
